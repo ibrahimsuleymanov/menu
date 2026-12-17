@@ -184,7 +184,7 @@ $('stot').textContent=t;$('gtot').textContent=t;
 $('vsel').innerHTML='Seçdiklərim'+(cnt?`<span class="cnt">${cnt}</span>`:'');
 document.querySelectorAll('.vw').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
 $('v-menu').hidden=view!=='menu';$('v-sel').hidden=view!=='sel';$('tabs').hidden=view!=='menu';$('chips').hidden=view!=='menu';
-$('tabs').innerHTML=M.map((m,i)=>`<button class="tab${i===cur?' on':''}${plan[i].length?' done':''}" data-m="${i}">${plan[i].length?'<span class="tk" aria-label="seçilib">✓</span>':''}${m}<small>${plan[i].length?sum(plan[i])+' kkal':'seçilməyib'}</small></button>`).join('');
+$('tabs').innerHTML=M.map((m,i)=>`<button class="tab${i===cur?' on':''}${plan[i].length?' done':''}" data-m="${i}">${m}<small>${plan[i].length?plan[i].length+' yemək · '+sum(plan[i])+' kkal':'seçilməyib'}</small></button>`).join('');
 if(!ok(cat,cur))cat=CATS.find(c=>ok(c,cur));
 $('lim').textContent=cur===0?'Səhər yeməyinə ya 1 səhər yeməyi, ya da 1 desert seçilir. Başqasını seçsən, əvvəlkini əvəz edir.':one(cat,cur)?`Bu bölmədən ${M[cur].toLowerCase()} üçün yalnız 1 yemək seçilir. Başqasını seçsən, əvvəlkini əvəz edir.`:'';
 if(!ok(cat,cur))cat=CATS.find(c=>ok(c,cur));
