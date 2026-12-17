@@ -101,6 +101,8 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:900}
 .wabig{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;margin-top:14px;border-radius:20px;background:#25d366;color:#fff;font-size:21px;font-weight:900;text-decoration:none}
 .wabig:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .btn.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.padb .toast{bottom:100px}
+.padb #v-menu{padding-bottom:110px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 </style>
@@ -141,6 +143,17 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:900}
 .gcancel{width:100%;min-height:44px;color:var(--mute);font-weight:800;margin-top:4px}
 </style>
 <div class="sheet" id="sheet" hidden><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="gt"><h3 id="gt"></h3><p>Yanına qarnir seçin və ya qarnirsiz götürün</p><div id="gopts"></div><button class="gcancel" id="gcancel">Ləğv et</button></div></div>
+<style>
+.done-bar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 70%,transparent);transform:translateY(120%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.done-bar.on{transform:none}
+.done-bar button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:600px;margin:0 auto;min-height:62px;border-radius:20px;background:var(--ok);color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 24px rgb(19 154 91/.35);animation:pulse 1.6s ease-in-out infinite}
+.done-bar small{display:block;font-size:13px;font-weight:700;opacity:.9}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.vw.call{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgb(19 154 91/.6)}50%{box-shadow:0 0 0 6px rgb(19 154 91/0)}}
+.pad{height:90px}
+</style>
+<div class="done-bar" id="donebar"><button id="gosel"><span>✓</span><span>Sifarişi tamamla<small>Hamısı seçildi · Seçdiklərimə keç</small></span><span aria-hidden="true">→</span></button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -196,6 +209,7 @@ const card=d=>{const it=plan[cur].find(n=>bn(n)===d.n),q=!!it,g=it&&it.includes(
 $('list').innerHTML=cat==='Ana yeməklər'?SUBS.map(g=>{const L=D.filter(d=>d.c===cat&&sub(d.n)===g);return L.length?`<h3 class="gh">${g}</h3><div class="list">${L.map(card).join('')}</div>`:''}).join(''):`<div class="list">${D.filter(d=>d.c===cat).map(card).join('')}</div>`;
 $('meals').innerHTML=M.map((m,i)=>`<div class="meal"><div class="mh"><b>${m}</b><small>${sum(plan[i])} kkal</small></div>${plan[i].length?plan[i].map((n,j)=>`<div class="it"><span class="n">${esc(n)}</span><span class="k">${kc(n)}</span><button class="x" aria-label="Sil" data-r="${i}-${j}">×</button></div>`).join(''):'<div class="empty">Boşdur</div>'}</div>`).join('');
 $('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(orderTxt(plan))}`;
+{const all=[0,1,2].every(i=>have(i)===need(i));$('donebar').classList.toggle('on',all&&view==='menu');$('vsel').classList.toggle('call',all&&view==='menu');document.body.classList.toggle('padb',all&&view==='menu')}
 save();
 }
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
@@ -211,6 +225,7 @@ function openG(n,k){gFor=n;gIdx=k;$('gt').textContent=n;$('gopts').innerHTML=GAR
 $('gopts').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const it=b.dataset.g?`${gFor} + ${b.dataset.g}`:gFor;if(gIdx>-1&&plan[cur][gIdx]){const o=plan[cur][gIdx];plan[cur][gIdx]=it;toast(`${o} → ${it} ilə əvəz olundu`)}else{plan[cur].push(it);toast(`${it} → ${M[cur]}`)}$('sheet').hidden=true;render()});
 $('gcancel').addEventListener('click',()=>{$('sheet').hidden=true});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+$('gosel').addEventListener('click',()=>{view='sel';render();window.scrollTo(0,0)});
 $('clear').addEventListener('click',()=>{plan=[[],[],[]];render()});
 const orderTxt=p=>'Salam! Sabah üçün sifariş:\n'+M.map((m,i)=>p[i].length?`${m}: ${p[i].join(', ')}`:'').filter(Boolean).join('\n');
 const WA='994513414108';
