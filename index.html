@@ -165,6 +165,9 @@ const XAM=['Ətli qutab','Göy qutabı','Pendirli qutab','Xəngəl','Ev üsulu m
 const SUBS=['Ət yeməkləri','Toyuq yeməkləri','Xəmir yeməkləri','Digər'];
 const sub=n=>TOY.includes(n)?'Toyuq yeməkləri':XAM.includes(n)?'Xəmir yeməkləri':n==='Pendirli makaron'?'Digər':'Ət yeməkləri';
 const one=(c,i)=>ONE.includes(c)||c==='Ana yeməklər';
+const REQ=[['B'],['Şorbalar','Ana yeməklər','Salatlar'],['Ana yeməklər']];
+const need=i=>REQ[i].length;
+const have=i=>REQ[i].filter(g=>plan[i].some(x=>grp(base(x)?.c,i)===g)).length;
 const LIM=2000,KEY='moonmenu1';
 const PRESET=[['Menemen'],['Mərci şorbası','Toyuq ləvəngisi + Sobada tərəvəzlər','Çoban salatı'],['Kələm dolması']];
 let plan=[[],[],[]],cur=0,cat=CATS[0],view='menu';
@@ -184,7 +187,7 @@ $('stot').textContent=t;$('gtot').textContent=t;
 $('vsel').innerHTML='Seçdiklərim'+(cnt?`<span class="cnt">${cnt}</span>`:'');
 document.querySelectorAll('.vw').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
 $('v-menu').hidden=view!=='menu';$('v-sel').hidden=view!=='sel';$('tabs').hidden=view!=='menu';$('chips').hidden=view!=='menu';
-$('tabs').innerHTML=M.map((m,i)=>`<button class="tab${i===cur?' on':''}${plan[i].length?' done':''}" data-m="${i}">${m}<small>${plan[i].length?plan[i].length+' yemək · '+sum(plan[i])+' kkal':'seçilməyib'}</small></button>`).join('');
+$('tabs').innerHTML=M.map((m,i)=>`<button class="tab${i===cur?' on':''}${need(i)===have(i)?' done':''}" data-m="${i}">${need(i)===have(i)?'<span class="tk" aria-label="tamamlanıb">✓</span>':''}${m}<small>${have(i)}/${need(i)}${plan[i].length?' · '+sum(plan[i])+' kkal':''}</small></button>`).join('');
 if(!ok(cat,cur))cat=CATS.find(c=>ok(c,cur));
 $('lim').textContent=cur===0?'Səhər yeməyinə ya 1 səhər yeməyi, ya da 1 desert seçilir. Başqasını seçsən, əvvəlkini əvəz edir.':one(cat,cur)?`Bu bölmədən ${M[cur].toLowerCase()} üçün yalnız 1 yemək seçilir. Başqasını seçsən, əvvəlkini əvəz edir.`:'';
 if(!ok(cat,cur))cat=CATS.find(c=>ok(c,cur));
