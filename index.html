@@ -100,6 +100,15 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:900}
 .gtot b{font-size:30px;font-weight:900}
 .wabig{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;margin-top:14px;border-radius:20px;background:#25d366;color:#fff;font-size:21px;font-weight:900;text-decoration:none}
 .wabig:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.qeyd{margin-top:16px}
+.qeyd label{display:block;font-size:19px;font-weight:900;margin-bottom:6px}
+.qeyd textarea{display:block;width:100%;min-height:92px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.qeyd textarea::placeholder{color:var(--mute);opacity:1}
+.qeyd textarea:focus{outline:none;border-color:var(--acc)}
+.wabig.off{background:var(--line);color:var(--mute);cursor:not-allowed}
+.wamsg{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--soft);font-size:15px;font-weight:700}
+.wamsg b{display:block;font-weight:900}
+.wamsg ul{margin:6px 0 0;padding-left:20px}
 .btn.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
 .padb .toast{bottom:100px}
 .padb #v-menu{padding-bottom:110px}
@@ -109,7 +118,9 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-weight:900}
 <section class="view wrap" id="v-sel" hidden>
 <div class="meals" id="meals"></div>
 <div class="gtot">Cəmi: <b id="gtot">0</b> kkal</div>
+<div class="qeyd"><label for="qeyd">Xüsusi qeyd</label><textarea id="qeyd" rows="3" maxlength="500" placeholder="Məsələn: soğan olmasın, sarımsaq olmasın"></textarea></div>
 <a class="wabig" id="wa" target="_blank" rel="noopener">WhatsApp-da göndər</a>
+<div class="wamsg" id="wamsg" role="status" hidden></div>
 <div class="acts">
 <button class="btn ghost" id="copy">Mənim sifarişimi kopyala</button>
 <button class="btn ghost" id="clear">Təmizlə</button>
@@ -183,8 +194,8 @@ const need=i=>REQ[i].length;
 const have=i=>REQ[i].filter(g=>plan[i].some(x=>grp(base(x)?.c,i)===g)).length;
 const LIM=2000,KEY='moonmenu1';
 const PRESET=[['Menemen'],['Mərci şorbası','Toyuq ləvəngisi + Sobada tərəvəzlər','Çoban salatı'],['Kələm dolması']];
-let plan=[[],[],[]],cur=0,cat=CATS[0],view='menu';
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.plan)plan=s.plan}catch(e){}
+let note='',plan=[[],[],[]],cur=0,cat=CATS[0],view='menu';
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.plan)plan=s.plan;if(s&&typeof s.note==='string')note=s.note}catch(e){}
 const byN=n=>D.find(d=>d.n===n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -193,7 +204,7 @@ const kc=n=>n.split(' + ').reduce((t,x)=>t+(byN(x)?.k||0),0);
 const sum=a=>a.reduce((t,n)=>t+kc(n),0);
 plan=plan.map((a,i)=>[...new Set(a)].filter(n=>base(n)&&ok(base(n).c,i)));
 plan=plan.map((a,i)=>a.filter((n,j)=>!one(base(n).c,i)||a.findIndex(x=>grp(base(x).c,i)===grp(base(n).c,i))===j));
-function save(){try{localStorage.setItem(KEY,JSON.stringify({plan}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({plan,note}))}catch(e){}}
 function render(){
 const t=plan.reduce((s,m)=>s+sum(m),0),cnt=plan.reduce((s,m)=>s+m.length,0);
 $('stot').textContent=t;$('gtot').textContent=t;
@@ -208,10 +219,17 @@ $('chips').innerHTML=CATS.filter(c=>ok(c,cur)).map(c=>`<button class="chip${c===
 const card=d=>{const it=plan[cur].find(n=>bn(n)===d.n),q=!!it,g=it&&it.includes(' + ')?it.split(' + ')[1]:'';return `<div class="dish${q?' has':''}"><span class="n">${esc(d.n)}<small>${esc(d.p)}${G.has(d.n)?(q?(g?' · qarnir: '+esc(g):' · qarnirsiz'):' · qarnir seçmək olar'):''}</small></span><span class="k">${q?kc(it):d.k}</span>${q?`<button class="minus" aria-label="Seçimi ləğv et" data-m1="${esc(d.n)}">✓</button>`:`<button class="plus" aria-label="Seç" data-d="${esc(d.n)}">+</button>`}</div>`};
 $('list').innerHTML=cat==='Ana yeməklər'?SUBS.map(g=>{const L=D.filter(d=>d.c===cat&&sub(d.n)===g);return L.length?`<h3 class="gh">${g}</h3><div class="list">${L.map(card).join('')}</div>`:''}).join(''):`<div class="list">${D.filter(d=>d.c===cat).map(card).join('')}</div>`;
 $('meals').innerHTML=M.map((m,i)=>`<div class="meal"><div class="mh"><b>${m}</b><small>${sum(plan[i])} kkal</small></div>${plan[i].length?plan[i].map((n,j)=>`<div class="it"><span class="n">${esc(n)}</span><span class="k">${kc(n)}</span><button class="x" aria-label="Sil" data-r="${i}-${j}">×</button></div>`).join(''):'<div class="empty">Boşdur</div>'}</div>`).join('');
-$('wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(orderTxt(plan))}`;
+setWa();
 {const all=[0,1,2].every(i=>have(i)===need(i));$('donebar').classList.toggle('on',all&&view==='menu');$('vsel').classList.toggle('call',all&&view==='menu');document.body.classList.toggle('padb',all&&view==='menu')}
 save();
 }
+const GN={'B':'səhər yeməyi və ya desert','Şorbalar':'şorba','Ana yeməklər':'ana yemək','Salatlar':'salat'};
+const miss=()=>M.map((m,i)=>[m,REQ[i].filter(g=>!plan[i].some(x=>grp(base(x)?.c,i)===g)).map(g=>GN[g])]).filter(x=>x[1].length);
+function setWa(){const l=miss(),w=$('wa'),off=l.length>0;w.classList.toggle('off',off);
+if(off){w.removeAttribute('href');w.setAttribute('role','link');w.setAttribute('aria-disabled','true')}else{w.href=`https://wa.me/${WA}?text=${encodeURIComponent(orderTxt(plan))}`;w.removeAttribute('role');w.removeAttribute('aria-disabled')}
+$('wamsg').hidden=!off;
+const h=off?`<b>Bütün yeməklər seçilməyib</b>Sifarişi göndərmək üçün zəhmət olmasa bütün yeməkləri seçin. Çatışmır:<ul>${l.map(([m,g])=>`<li>${m}: ${g.join(', ')}</li>`).join('')}</ul>`:'';
+if(setWa.h!==h){setWa.h=h;$('wamsg').innerHTML=h}}
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;render();window.scrollTo(0,0)}});
 $('tabs').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){cur=+m.dataset.m;render()}});
@@ -226,12 +244,14 @@ $('gopts').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(
 $('gcancel').addEventListener('click',()=>{$('sheet').hidden=true});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
 $('gosel').addEventListener('click',()=>{view='sel';render();window.scrollTo(0,0)});
-$('clear').addEventListener('click',()=>{plan=[[],[],[]];render()});
-const orderTxt=p=>'Salam! Sabah üçün sifariş:\n'+M.map((m,i)=>p[i].length?`${m}: ${p[i].join(', ')}`:'').filter(Boolean).join('\n');
+$('clear').addEventListener('click',()=>{plan=[[],[],[]];note='';$('qeyd').value='';render()});
+const orderTxt=p=>'Salam! Sabah üçün sifariş:\n'+M.map((m,i)=>p[i].length?`${m}: ${p[i].join(', ')}`:'').filter(Boolean).join('\n')+(note.trim()?`\n\nXüsusi qeyd: ${note.trim()}`:'');
+$('qeyd').value=note;
+$('qeyd').addEventListener('input',e=>{note=e.target.value;setWa();save()});
 const WA='994513414108';
 async function copyPlan(p){const txt=orderTxt(p);if(!p.some(a=>a.length)){toast('Heç nə seçilməyib');return}try{await navigator.clipboard.writeText(txt);toast('Sifariş kopyalandı')}catch(e){toast('Kopyalamaq alınmadı')}}
 $('copy').addEventListener('click',()=>copyPlan(plan));
-$('wa').addEventListener('click',e=>{if(!plan.some(a=>a.length)){e.preventDefault();toast('Heç nə seçilməyib')}});
+$('wa').addEventListener('click',e=>{if(miss().length){e.preventDefault();toast('Bütün yeməkləri seçin')}});
 render();
 }
 </script>
